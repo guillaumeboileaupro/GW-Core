@@ -8,6 +8,8 @@ Versioned data contracts for sampled time series, spectra, catalogues, parameter
 
 ## Component boundary
 
+Own detector-neutral data and metadata contracts. The detector repositories own response and instrument-specific conventions; native repositories own accelerated implementations.
+
 The scientific or technical implementation owns its domain contracts and exposes tested interfaces. Data formats may vary by workload but shared schema versions, units, axes and provenance remain explicit. Native implementations use stable data interfaces and are independently validated. Release dependencies are versioned only when compatible artifacts exist; the initial integration contracts do not imply that dependencies have already been released.
 
 ## Dependencies

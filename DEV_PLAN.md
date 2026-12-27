@@ -46,3 +46,19 @@ Build and test Linux wheels and source distributions, Conda recipe and CLI valid
 2. Implement the domain-specific functionality and compare against documented references.
 3. Integrate compatible dependency releases with contract tests.
 4. Qualify Linux distribution artifacts and document limitations.
+
+## Implementation sequence and acceptance
+
+Own detector-neutral data and metadata contracts. The detector repositories own response and instrument-specific conventions; native repositories own accelerated implementations.
+
+Start with contracts and independently runnable synthetic fixtures. Implement model families in isolation; integrate only compatible interfaces. Run scientific reference comparisons separately from software checks.
+
+| Checkpoint | Parent | Work | Acceptance evidence |
+| --- | --- | --- | --- |
+| CORE-01.1 | CORE-01 | Specify complex spectral matrices | Define frequency/channel axis order, complex cross-spectrum convention, units and sidedness. Test diagonal, correlated, complex Hermitian and invalid shape cases. |
+| CORE-01.2 | CORE-01 | Define channel-basis transformations | Use explicit linear maps and the conjugate transpose. Check identity, permutation, rank reduction and complex phase on tiny analytical fixtures. |
+| CORE-02.1 | CORE-02 | Define run and chunk manifests | Record schema, input checksums, model versions, independent random streams, chunk ranges and precision. Test canonical serialization and missing/duplicate ranges. |
+| CORE-03.1 | CORE-03 | Establish spectral and sky fixture contracts | Define PSD/CSD, sampled-signal and sky-map metadata, including frequency bins, time segments, coordinate frame and pixel ordering. Test incompatible metadata rejection. |
+| CORE-04.1 | CORE-04 | Exercise dependency compatibility | Check independent consumer fixtures against minimum supported and candidate schema versions; reject unsupported versions without implicit physical conversions. |
+
+Record the exact test command, input/model versions, expected quantities and tolerance rationale in the validation documentation. Mark a checkpoint complete only when its required evidence exists.

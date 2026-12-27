@@ -8,7 +8,7 @@ Versioned data contracts for sampled time series, spectra, catalogues, parameter
 
 ## Development status
 
-`SampleAxis` and `FrequencyAxis` validate sampling and frequency axes. These are unit-level contracts, not physical detector models.
+`SampleAxis` and `FrequencyAxis` validate sampling and frequency axes. These are unit-level contracts, not physical detector models. The small-matrix reference `project_covariance` computes W C W* for an explicitly supplied channel transformation, including complex cross spectra.
 
 ## Technology
 

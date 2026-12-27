@@ -5,3 +5,13 @@
 - [ ] **CORE-03 - Establish scientific fixtures**: Provide small synthetic time series, spectra and catalogues, with explicit axis and unit metadata. Verify file adapters independently.
 - [ ] **CORE-04 - Implement compatibility checks**: Test backwards-compatible schema changes and explicit rejection of unsupported versions. Provide a migration guide.
 - [ ] **CORE-05 - Package contracts and examples**: Build and test Linux wheels and source distributions, Conda recipe and CLI validation. Publish only validated releases.
+
+## Implementation checkpoints
+
+Complete these checkpoints within their parent tasks; keep the parent open until its acceptance checks are satisfied.
+
+- [ ] **CORE-01.1 - Specify complex spectral matrices**: Define frequency/channel axis order, complex cross-spectrum convention, units and sidedness. Test diagonal, correlated, complex Hermitian and invalid shape cases.
+- [x] **CORE-01.2 - Define channel-basis transformations**: Use explicit linear maps and the conjugate transpose. Check identity, permutation, rank reduction and complex phase on tiny analytical fixtures. Evidence: `tests/test_spectral.py`; the small-matrix reference is implemented, not an instrument-specific validation.
+- [ ] **CORE-02.1 - Define run and chunk manifests**: Record schema, input checksums, model versions, independent random streams, chunk ranges and precision. Test canonical serialization and missing/duplicate ranges.
+- [ ] **CORE-03.1 - Establish spectral and sky fixture contracts**: Define PSD/CSD, sampled-signal and sky-map metadata, including frequency bins, time segments, coordinate frame and pixel ordering. Test incompatible metadata rejection.
+- [ ] **CORE-04.1 - Exercise dependency compatibility**: Check independent consumer fixtures against minimum supported and candidate schema versions; reject unsupported versions without implicit physical conversions.

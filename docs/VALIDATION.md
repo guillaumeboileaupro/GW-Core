@@ -19,3 +19,7 @@
 - CORE-05: Build and test Linux wheels and source distributions, Conda recipe and CLI validation. Publish only validated releases.
 
 Scientific results and performance targets are not established by documentation or contract tests alone.
+
+## Small-matrix reference
+
+`gw_core.spectral.project_covariance` implements the linear map W C W* for one frequency bin. Seven unit tests cover identity, permutation, complex phase, rank reduction, diagonal covariance, invalid dimensions, nonfinite values, overflow and small numerical scales. Run `PYTHONPATH=src python3 -m unittest discover -s tests -v`. The routine is intended for small analytical fixtures; it does not certify positive semidefiniteness, instrument response, spectral normalization or hardware performance.
