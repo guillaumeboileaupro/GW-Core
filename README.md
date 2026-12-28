@@ -70,3 +70,12 @@ spectral contract, window normalization and bin conventions as
 batch size and worker count. NumPy performs each FFT and the Rust
 extension reduces the ordered batches. The native path is opt-in;
 the reference API remains unchanged.
+
+### Correlated noise realizations
+
+`gw_core.stochastic` constructs positive-semidefinite complex spectra
+from independent powers and coherent driver ASDs. Its
+`GaussianSpectrumSampler` generates real periodic stationary Gaussian
+time series on an explicit rFFT grid with reproducible random streams,
+including odd/even frequency boundary normalization. See [validation](docs/VALIDATION.md)
+for conventions and numerical limits.

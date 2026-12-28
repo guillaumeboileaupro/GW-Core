@@ -84,3 +84,39 @@ Four requested workers do not imply four available CPUs, and this
 run cannot establish a multicore speedup or a general performance
 advantage. Multi-core measurements, repeated trials, larger spectra
 and direct array borrowing remain necessary.
+
+## Complex covariance modes and Gaussian spectral realizations (CORE-03.1, partial)
+
+The detector-neutral constructor `covariance_from_modes` forms
+C(f)=diag(P_independent(f))+B(f) B(f)^H. Mode columns are independent
+normalized drivers with complex output ASD coefficients. It supports
+unequal powers, frequency-dependent phase, multiple coherent drivers
+and zero modes without arbitrary entry-wise correlations. The returned
+matrix uses the existing one-sided spectral schema. Complex coherency
+is C_ij/sqrt(C_ii C_jj); its squared magnitude is coherence. Zero-auto
+entries have an explicit validity mask and NaN coherency.
+
+`GaussianSpectrumSampler` requires the exact rFFT frequency grid
+(with 1e-12 relative grid tolerance, no resampling). It factorizes the
+validated covariance at each frequency, with normalized Hermitian
+eigendecomposition to handle very small physical PSDs. Only
+roundoff-scale negative eigenvalues within the schema tolerance are
+clipped and their count is reported. The DC and even-length Nyquist
+covariances must be real. For raw rFFT F, E[F F^H]=fs*N*C/g, where
+g=2 for interior bins and g=1 at DC and even-N Nyquist. Interior
+complex normal draws have unit mean squared magnitude; endpoints are
+real Gaussian draws. The inverse real FFT returns sample/channel
+arrays for a finite periodic stationary model.
+
+Six tests cover independent/complex coherent modes, undefined
+coherence, invalid inputs, odd/even endpoint normalization,
+rank-deficient subnormal PSD, independent seeded streams and
+the common rectangular-window Welch contract. For each odd/even
+fixture, 1600 independent realizations are compared with the
+input covariance at absolute tolerance 0.19e-42; the largest
+boundary auto standard error is sqrt(2/1600)*2e-42. The direct
+single-realization CSD comparison uses 1e-12 relative and 1e-55
+absolute tolerance. These are software/numerical fixtures, not a
+physical environmental noise simulation. The sampler retains a full
+frequency-channel factorization; large distributed/nonstationary
+generation and sky contracts remain separate work.

@@ -20,3 +20,8 @@ Complete these checkpoints within their parent tasks; keep the parent open until
   streaming Welch reduction behind the same schema with reference
   comparisons, budget and cancellation checks. Sky contracts, complete
   version migration and end-to-end performance qualification remain open.
+
+- CORE-03.1 (partial): Added complex independent/coherent covariance
+  construction, masked coherence, and reproducible Gaussian Fourier
+  and time-domain realizations with odd/even endpoint normalization.
+  Sky map and large distributed generation contracts remain open.
