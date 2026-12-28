@@ -120,3 +120,14 @@ absolute tolerance. These are software/numerical fixtures, not a
 physical environmental noise simulation. The sampler retains a full
 frequency-channel factorization; large distributed/nonstationary
 generation and sky contracts remain separate work.
+
+## Metadata envelope
+
+`spectral_provenance.py` separates theoretical covariance, single
+periodogram and genuine multi-segment Welch estimates. The five tests
+in `tests/test_spectral_provenance.py` verify canonical metadata JSON,
+observable/band and exact estimator grid, overlap/tail consistency,
+source checksum format and rejection of mismatched/unknown metadata.
+Checksums identify inputs supplied by the caller; this envelope does
+not verify the bytes or qualify calibration physics. No PSD value
+serialization, independent-bin count or effective DOF is implied.
