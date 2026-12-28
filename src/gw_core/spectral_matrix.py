@@ -96,16 +96,48 @@ class WelchEstimate:
     detrend_mean: bool
 
 
-def welch_matrix(samples: np.ndarray, sample_axis: SampleAxis,
-                 channels: tuple[str, ...], amplitude_unit: str, *,
-                 segment_samples: int, overlap_samples: int = 0,
-                 window: str = "hann", detrend_mean: bool = False) -> WelchEstimate:
-    """Mean of one-sided windowed periodograms, shape (samples, channels).
+@dataclass(frozen=True)
+class _WelchPlan:
+    data: np.ndarray
+    sample_axis: SampleAxis
+    channels: tuple[str, ...]
+    amplitude_unit: str
+    segment_samples: int
+    overlap_samples: int
+    window: str
+    detrend_mean: bool
+    normalized_window: np.ndarray
 
-    Hann is periodic (DFT-even). Normalize by fs*sum(w**2); double bins
-    with negative-frequency partners only. Incomplete final segments are
-    discarded. Overlapping segments are not necessarily independent.
-    """
+    @property
+    def step(self) -> int:
+        return self.segment_samples-self.overlap_samples
+
+    @property
+    def count(self) -> int:
+        return 1+(len(self.data)-self.segment_samples)//self.step
+
+    def coefficients(self):
+        for start in range(0, (self.count-1)*self.step+1, self.step):
+            segment = self.data[start:start+self.segment_samples]
+            if self.detrend_mean:
+                segment = segment-segment.mean(axis=0)
+            yield np.fft.rfft(segment*self.normalized_window[:, None], axis=0)
+
+    def estimate(self, result: np.ndarray) -> WelchEstimate:
+        n = self.segment_samples
+        result[1:-1 if n % 2 == 0 else None] *= 2
+        frequencies = FrequencyAxis(tuple(np.fft.rfftfreq(
+            n, d=1/self.sample_axis.sample_rate_hz)))
+        spectrum = SpectralMatrix(frequencies, self.channels, self.amplitude_unit, result)
+        return WelchEstimate(spectrum, self.sample_axis, n, self.overlap_samples, self.count,
+                             len(self.data)-((self.count-1)*self.step+n),
+                             self.window, self.detrend_mean)
+
+
+def _prepare_welch(samples: np.ndarray, sample_axis: SampleAxis,
+                   channels: tuple[str, ...], amplitude_unit: str, *,
+                   segment_samples: int, overlap_samples: int,
+                   window: str, detrend_mean: bool) -> _WelchPlan:
     labels = _labels(channels)
     if not isinstance(sample_axis, SampleAxis):
         raise ValueError("expected SampleAxis")
@@ -132,17 +164,26 @@ def welch_matrix(samples: np.ndarray, sample_axis: SampleAxis,
     standardizer = np.sqrt(fs)*np.linalg.norm(weights)
     if not np.isfinite(standardizer) or standardizer == 0:
         raise ValueError("window normalization outside floating-point range")
-    step = n-overlap_samples
-    count = 1+(len(data)-n)//step
-    result = np.zeros((n//2+1, len(labels), len(labels)), dtype=np.complex128)
-    for start in range(0, (count-1)*step+1, step):
-        segment = data[start:start+n]
-        if detrend_mean:
-            segment = segment-segment.mean(axis=0)
-        fft = np.fft.rfft(segment*(weights/standardizer)[:, None], axis=0)
+    return _WelchPlan(data, sample_axis, labels, amplitude_unit, n, overlap_samples,
+                      window, detrend_mean, weights/standardizer)
+
+
+def welch_matrix(samples: np.ndarray, sample_axis: SampleAxis,
+                 channels: tuple[str, ...], amplitude_unit: str, *,
+                 segment_samples: int, overlap_samples: int = 0,
+                 window: str = "hann", detrend_mean: bool = False) -> WelchEstimate:
+    """Mean of one-sided windowed periodograms, shape (samples, channels).
+
+    Hann is periodic (DFT-even). Normalize by fs*sum(w**2); double bins
+    with negative-frequency partners only. Incomplete final segments are
+    discarded. Overlapping segments are not necessarily independent.
+    """
+    plan = _prepare_welch(samples, sample_axis, channels, amplitude_unit,
+                          segment_samples=segment_samples, overlap_samples=overlap_samples,
+                          window=window, detrend_mean=detrend_mean)
+    count = plan.count
+    n = plan.segment_samples
+    result = np.zeros((n//2+1, len(plan.channels), len(plan.channels)), dtype=np.complex128)
+    for fft in plan.coefficients():
         result += (fft[:, :, None]*fft[:, None, :].conj())/count
-    result[1:-1 if n % 2 == 0 else None] *= 2
-    frequencies = FrequencyAxis(tuple(np.fft.rfftfreq(n, d=1/fs)))
-    spectrum = SpectralMatrix(frequencies, labels, amplitude_unit, result)
-    return WelchEstimate(spectrum, sample_axis, n, overlap_samples, count,
-                         len(data)-((count-1)*step+n), window, detrend_mean)
+    return plan.estimate(result)

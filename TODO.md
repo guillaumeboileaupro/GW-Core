@@ -15,3 +15,8 @@ Complete these checkpoints within their parent tasks; keep the parent open until
 - [ ] **CORE-02.1 - Define run and chunk manifests**: Record schema, input checksums, model versions, independent random streams, chunk ranges and precision. Test canonical serialization and missing/duplicate ranges.
 - [ ] **CORE-03.1 - Establish spectral and sky fixture contracts**: Define PSD/CSD, sampled-signal and sky-map metadata, including frequency bins, time segments, coordinate frame and pixel ordering. Test incompatible metadata rejection.
 - [ ] **CORE-04.1 - Exercise dependency compatibility**: Check independent consumer fixtures against minimum supported and candidate schema versions; reject unsupported versions without implicit physical conversions.
+
+- CORE-03.1 / CORE-04.1 (partial): Added the optional pinned Rust
+  streaming Welch reduction behind the same schema with reference
+  comparisons, budget and cancellation checks. Sky contracts, complete
+  version migration and end-to-end performance qualification remain open.

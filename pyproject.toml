@@ -11,6 +11,7 @@ license = {text = "GPL-3.0-only"}
 
 [project.optional-dependencies]
 spectral = ["numpy>=1.26,<3"]
+native = ["numpy>=1.26,<3", "gw-rust-native==0.1.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

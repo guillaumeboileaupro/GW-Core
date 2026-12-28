@@ -31,3 +31,34 @@ Scientific results and performance targets are not established by documentation 
 - Independent fixtures: Parseval for odd/even lengths, DC/Nyquist weights, complex phase, rank-deficient and subnormal covariances. Cross-spectra are compared against SciPy 1.17.0 with reversed input order because SciPy conjugates its first argument. Relative tolerance 1e-12 and absolute tolerance 1e-15 apply to normalized fixtures; tiny physical spectra use scale-relative comparison.
 - Local test stack: NumPy 2.3.5, SciPy 1.17.0. Install `requirements-test.txt` and `.[spectral]`, then run `python -m unittest discover -s tests -v`.
 - This is a CPU numerical reference using NumPy FFT and sequential segment accumulation. Distributed streaming, native backend qualification, mixed units, sky maps and effective degrees of freedom remain separate work.
+
+## Optional streaming native Welch integration (CORE-03.1 / CORE-04.1, partial)
+
+The NumPy reference and native adapter share input validation,
+window normalization, FFT coefficient generation and one-sided DC,
+Nyquist and interior-bin weighting. The native backend passes bounded
+batches of serialized little-endian complex128 coefficients to
+GW-Rust's compensated deterministic reducer. It returns the same
+frequency/channel metadata and validated complex spectral schema.
+It does not replace the FFT or imply independent overlapping segments.
+
+The explicit adapter budget covers native numeric state, output and
+two coefficient-batch buffers for serialization. Input samples,
+single-segment FFT/detrend temporaries, FFT workspace, final schema
+validation, allocator overhead and OS thread stacks are excluded.
+The bytes conversion copies data; no full coefficient cube is
+retained and no zero-copy claim is made. Neither the budget nor the
+benchmark constitutes a process-level memory limit.
+
+Integration tests compare odd/even Hann and boxcar estimates, DC and
+Nyquist normalization, physical-scale PSDs and cross-spectrum phase
+against the existing NumPy implementation and independent SciPy
+references (relative tolerance 1e-12; absolute tolerance 1e-15 for
+normalized fixtures, 1e-55 for physical-scale fixtures). Chunk and
+worker variations must agree bit for bit within one configuration.
+Budget rejection and cancellation are also tested. The native CI
+installs the pinned binding on Linux CPython 3.12; base CI remains
+independent. The separate-process benchmark records CPU wall time and
+peak RSS on the same deterministic input with the reference and native
+paths. GPU, distributed FFT, zero-copy NumPy integration, sky
+contracts and full dependency-version qualification remain open.

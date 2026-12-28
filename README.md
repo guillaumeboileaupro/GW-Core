@@ -55,3 +55,18 @@ print(estimate.spectrum.values.shape)  # (129, 2, 2)
 All channels must share a calibration convention and declared amplitude unit.
 The complex matrix uses S_ij = E[X_i X_j*] and one-sided density per Hz.
 See [validation](docs/VALIDATION.md) for normalization, tolerances and limitations.
+
+### Optional native Welch backend
+
+For Linux CPython 3.12, install the pinned development extension:
+
+```bash
+python -m pip install -r requirements-native.txt -e ".[native]"
+```
+
+`gw_core.native_welch.welch_matrix_native` preserves the same one-sided
+spectral contract, window normalization and bin conventions as
+`welch_matrix`. Specify the numeric working-byte budget, coefficient
+batch size and worker count. NumPy performs each FFT and the Rust
+extension reduces the ordered batches. The native path is opt-in;
+the reference API remains unchanged.
