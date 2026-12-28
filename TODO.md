@@ -27,3 +27,8 @@ Complete these checkpoints within their parent tasks; keep the parent open until
   Sky map and large distributed generation contracts remain open.
 
 - External artifact identity verification (published MD5, local SHA-256) is implemented; it does not qualify scientific content.
+
+## Observation and spectral qualification checkpoints
+
+- [x] Implement a single-segment, one-sided auto/cross periodogram with explicit strain, fractional-frequency, path-length, frequency and mechanical witness quantities. Direct DFT and discrete Parseval tests cover odd/even records and rectangular/periodic Hann windows (`tests/test_periodogram.py`).
+- [ ] Extend the provenance schema to distinguish a theoretical covariance, a single periodogram and an averaged empirical CSD, including sampling, window, band, calibration and source identity. Validate round trips before using them as interchangeable inputs.
