@@ -25,3 +25,5 @@ Complete these checkpoints within their parent tasks; keep the parent open until
   construction, masked coherence, and reproducible Gaussian Fourier
   and time-domain realizations with odd/even endpoint normalization.
   Sky map and large distributed generation contracts remain open.
+
+- External artifact identity verification (published MD5, local SHA-256) is implemented; it does not qualify scientific content.
