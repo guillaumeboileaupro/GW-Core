@@ -79,3 +79,9 @@ from independent powers and coherent driver ASDs. Its
 time series on an explicit rFFT grid with reproducible random streams,
 including odd/even frequency boundary normalization. See [validation](docs/VALIDATION.md)
 for conventions and numerical limits.
+
+The `spectral_provenance` module provides explicit kind, observable,
+analysis band, calibration/source identity and sampling/window metadata
+for the existing one-sided spectral matrix contract. Canonical metadata
+JSON is supported separately from spectral values. See
+[validation](docs/VALIDATION.md#metadata-envelope).

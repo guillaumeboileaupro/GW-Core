@@ -62,3 +62,13 @@ Start with contracts and independently runnable synthetic fixtures. Implement mo
 | CORE-04.1 | CORE-04 | Exercise dependency compatibility | Check independent consumer fixtures against minimum supported and candidate schema versions; reject unsupported versions without implicit physical conversions. |
 
 Record the exact test command, input/model versions, expected quantities and tolerance rationale in the validation documentation. Mark a checkpoint complete only when its required evidence exists.
+
+## Spectral provenance acceptance
+
+CORE-02.2a wraps the unchanged v1 SpectralMatrix in a typed metadata
+envelope, with deterministic metadata JSON. CORE-02.2b adds durable
+value serialization and observation epoch/calibration identity; it must
+not infer missing metadata on legacy values. CORE-03.3 must validate
+window/overlap-induced dependence with controlled simulations before
+independent counts may be used in inference. CORE-04.2 requires real
+consumer tests across the mission packages, not just imports.

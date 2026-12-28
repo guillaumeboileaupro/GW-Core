@@ -31,4 +31,12 @@ Complete these checkpoints within their parent tasks; keep the parent open until
 ## Observation and spectral qualification checkpoints
 
 - [x] Implement a single-segment, one-sided auto/cross periodogram with explicit strain, fractional-frequency, path-length, frequency and mechanical witness quantities. Direct DFT and discrete Parseval tests cover odd/even records and rectangular/periodic Hann windows (`tests/test_periodogram.py`).
-- [ ] Extend the provenance schema to distinguish a theoretical covariance, a single periodogram and an averaged empirical CSD, including sampling, window, band, calibration and source identity. Validate round trips before using them as interchangeable inputs.
+- [x] Define the first provenance envelope distinguishing theoretical covariance, single periodogram and averaged empirical CSD; verify metadata round trips and estimator grid. Numerical data serialization and consumer integration remain open (CORE-02.2b / CORE-04.2).
+
+### Spectral provenance and statistical admissibility
+
+- [x] **CORE-02.2a**: Add a versioned metadata envelope distinguishing theoretical covariance, a single periodogram and averaged empirical CSD. Bind observable, calibration/source identity and SHA-256, band, exact one-sided FFT grid and segment/window metadata. Test canonical JSON round-trip and inconsistent metadata rejection.
+- [ ] **CORE-02.2b**: Bind time origin, segment epoch/frame, detector/channel basis, response generation and calibration version to consumer contracts; add versioned artifact serialization of spectral values with metadata checksum and migration tests.
+- [ ] **CORE-03.2**: Add detector-independent sky quadrature/map metadata (solid-angle weights, coordinate frame, polarization convention and ordering); verify normalization and incompatible maps.
+- [ ] **CORE-03.3**: Distinguish observed Welch segment count from independent complex-bin multiplicity, DC/Nyquist and effective degrees of freedom; measure adjacent-bin/segment correlations for periodic Hann and overlap before defining any approximate likelihood weights.
+- [ ] **CORE-04.2**: Exercise provenance-bearing spectra across pinned LISA-TDI/LISA-Noise/ET-Instrument adapters and inference consumers. Reject mismatched physical observables, bands, unqualified response or unknown calibration rather than silently converting.
