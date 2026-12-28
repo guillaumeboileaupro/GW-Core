@@ -34,3 +34,24 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 ## Licence
 
 GPL-3.0-only. See [LICENSE](LICENSE).
+
+### Complex spectra and sampled data
+
+Install the optional NumPy backend with `pip install '.[spectral]'` from this repository.
+
+```python
+import numpy as np
+from gw_core.contracts import SampleAxis
+from gw_core.spectral_matrix import welch_matrix
+
+samples = np.random.default_rng(42).normal(size=(1024, 2))
+estimate = welch_matrix(
+    samples, SampleAxis(16.0, len(samples)), ("x", "y"), "strain",
+    segment_samples=256, overlap_samples=128,
+)
+print(estimate.spectrum.values.shape)  # (129, 2, 2)
+```
+
+All channels must share a calibration convention and declared amplitude unit.
+The complex matrix uses S_ij = E[X_i X_j*] and one-sided density per Hz.
+See [validation](docs/VALIDATION.md) for normalization, tolerances and limitations.

@@ -9,5 +9,8 @@ description = "Scientific data contracts, units, conventions and reproducible me
 requires-python = ">=3.10"
 license = {text = "GPL-3.0-only"}
 
+[project.optional-dependencies]
+spectral = ["numpy>=1.26,<3"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
