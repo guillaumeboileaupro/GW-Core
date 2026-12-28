@@ -62,3 +62,25 @@ independent. The separate-process benchmark records CPU wall time and
 peak RSS on the same deterministic input with the reference and native
 paths. GPU, distributed FFT, zero-copy NumPy integration, sky
 contracts and full dependency-version qualification remain open.
+
+Integration run 52345899984 successfully built and imported the pinned
+extension and passed all 21 tests (including the four native tests).
+The independent benchmark used 32768 samples, six channels, 256-sample
+segments, 128-sample overlap and 255 periodograms with eight-segment
+native batches. One logical CPU was visible to the CI runner
+(`nproc=1`); the CPU model was not captured in this run.
+
+| Backend | Requested workers | Welch wall time (s) | Process peak RSS (KiB) | Integrated trace |
+| --- | ---: | ---: | ---: | ---: |
+| NumPy | 1 | 0.013766 | 50240 | 5.984272815091497 |
+| Native | 1 | 0.010617 | 50828 | 5.984272815091498 |
+| Native | 4 | 0.012960 | 50900 | 5.984272815091498 |
+
+The timings are individual runs including FFT and final contract
+validation, but excluding sample generation. Peak RSS includes the
+Python interpreter, imports and samples. The native one-worker path
+is faster on this small fixture, with slightly higher measured RSS.
+Four requested workers do not imply four available CPUs, and this
+run cannot establish a multicore speedup or a general performance
+advantage. Multi-core measurements, repeated trials, larger spectra
+and direct array borrowing remain necessary.

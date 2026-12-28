@@ -53,6 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           nproc
+          lscpu
           /usr/bin/time -v .venv/bin/python scripts/benchmark_native_welch.py --backend numpy
           /usr/bin/time -v .venv/bin/python scripts/benchmark_native_welch.py --backend native --workers 1
           /usr/bin/time -v .venv/bin/python scripts/benchmark_native_welch.py --backend native --workers 4
