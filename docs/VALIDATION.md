@@ -398,3 +398,5 @@ The exact seeded oracle and 1024 independent realization ensemble test
 cover unequal quadrature weights, normalized auto/cross powers, zero
 bins, odd/even sampling and separate namespaces. This contract does not
 qualify detector response, scientific sky convergence or inference.
+
+Evidence: [CI 52574034768](https://github.com/guillaumeboileaupro/GW-Core/actions/runs/52574034768) passed on commit `4ca92b53c868c7725cd07b92193c0baf3e796cc1`. Native CI 52574034768 passed all 62 tests including three independent sky sampler tests. The 1,024-realization auto/cross checks and exact odd/even coefficient oracle passed. This is the compiled NumPy RNG adapter contract, not native FFT or detector qualification.
