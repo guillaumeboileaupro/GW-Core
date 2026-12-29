@@ -165,6 +165,43 @@ coefficient oracle, odd/even record lengths, irFFT/rFFT round trip and
 4096 independent draws at physical strain PSD scales. This is a
 stationary periodic latent realization, not a detector observation.
 
+### Conditional Welch second-moment contract
+
+For normalized real iid Gaussian Fourier coefficients z_(s,k), Isserlis'
+theorem gives Cov(|z_(s,k)|^2, |z_(t,l)|^2) = |E[z_(s,k) z*_(t,l)]|^2 +
+|E[z_(s,k) z_(t,l)]|^2. The finite average over all K^2 segment pairs
+is evaluated by GW-Rust using overlapping window-product DFT powers at
+frequency difference and sum. In relative powers the one-sided PSD
+normalization cancels. The API requires explicit white Gaussian assumptions
+and undetrended sampling metadata, and includes DC and even Nyquist
+in moment diagnostics. These bins are still invalid for the independent
+proper-complex observation gate.
+
+Equivalent chi-square DOF are 2/Var(P/E P); off-diagonal covariance is
+not erased. No distribution or independent sample count is implied by
+matching two moments. The separate seeded qualification program compares
+the exact native result against 32 independent Monte Carlo batches (512
+records each) for boxcar and periodic Hann, zero and nonzero overlap,
+odd/even FFT length. It compares all selected covariance entries and
+normalized means using six independent-batch standard errors, and reports
+both predicted and measured DOF/correlations. Colored noise, nonstationarity,
+detrending, complex CSD distribution and approximate likelihood remain
+unqualified.
+
+Evidence: [native CI 52484590057](https://github.com/guillaumeboileaupro/GW-Core/actions/runs/52484590057), all 44 tests passed, including dense DFT coefficient matrix and exact native moment oracle. Five independent cases, 16,384 realizations each, eight segments per realization. Max covariance discrepancy 2.215 batch standard errors; max normalized mean discrepancy 1.784. Parent CORE-03.3 remains open for colored/nonstationary signals, detrended estimates, full complex CSD likelihood and approximation qualification.
+
+Selected interior bin 7 and adjacent bins 7/8:
+
+| NFFT | overlap | window | predicted DOF | measured DOF | predicted adj. corr | measured adj. corr |
+| ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 32 | 0 | boxcar | 16.0000 | 15.8936 | 0.00000 | 0.00089 |
+| 32 | 16 | boxcar | 11.1304 | 10.9962 | 0.12494 | 0.11953 |
+| 32 | 0 | hann | 16.0000 | 16.0218 | 0.44444 | 0.44886 |
+| 32 | 16 | hann | 15.2583 | 15.0873 | 0.45724 | 0.46592 |
+| 33 | 24 | hann | 9.6052 | 9.3936 | 0.48576 | 0.48612 |
+
+Full empirical qualification runtime 0.229 s; whole process peak RSS 47,120 KiB. These bounded timings include the simulation and Python; they are not Rust-only scaling evidence. Near DC/even Nyquist or odd highest bins the pseudo-covariance changes the diagonal moments, so no bin-independent effective likelihood is defined.
+
 The [independent driver CI 52483491835](https://github.com/guillaumeboileaupro/GW-Core/actions/runs/52483491835)
 passed, and the [LISA-TDI SGWB pilot 52485596963](https://github.com/guillaumeboileaupro/LISA-TDI/actions/runs/52485596963)
 used the pinned driver for physically independent sky draws. The exact
