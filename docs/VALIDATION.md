@@ -317,3 +317,48 @@ Total simulation qualification runtime 0.205 s; whole-process peak RSS
 large-scale native performance benchmarks. The expected NLL loss is the
 Gaussian KL divergence between the full covariance and a model retaining
 only within-channel blocks, not an empirical detector statistic.
+
+
+### Structured finite block-Toeplitz Gaussian innovations
+
+For a repeated window and stationary multichannel sample model, the
+selected real Fourier coefficient sequence z_s has an oriented covariance
+B[h] = E[z_s z_(s+h)^T]. Negative lags are B[-h]=B[h]^T; only B[0]
+is symmetric. The compact model stores K blocks of shape q-by-q rather
+than a (K*q)-by-(K*q) covariance. The physical observation, lag hash,
+ordered channels, calibration and stationarity assumption are unchanged.
+The dense API remains available, expanding the same validated blocks;
+there is no implicit fallback from the compact likelihood.
+
+GW-Rust 6078588e8bc5074c3790b234a8244a9e6e90ff20 replaces the full sample admission factor
+with forward and backward prediction residual recursions. For order m,
+let F and G be the previous forward and backward innovation covariances,
+and Delta the oriented cross-covariance of their residuals. The gains
+are Delta G^-1 and Delta^T F^-1, evaluated by triangular solves; the
+updated F and G are the corresponding Schur complements. The code
+checks both innovation factors for resolved positive pivots and checks
+reciprocity of independently evaluated directed residuals. Each component
+is scaled by its zero-lag standard deviation, restoring the physical
+log-determinant. The exact finite Gaussian log density sums conditional
+log determinants and whitened prediction residual quadratic forms. It
+rejects singular or numerically unresolved models. There is no periodic
+extension, ignored cross-lag, inverse, jitter, or approximate CSD density.
+
+For fixed block width q and K blocks, the recurrence uses O(K*q^2)
+working storage and O(K^2*q^3) arithmetic rather than dense O(K^2*q^2)
+storage and O(K^3*q^3) arithmetic. The sample covariance admission uses
+the same recurrence with the time sample count and channel width.
+Projection still evaluates the finite-window lag operator; its work,
+packed copies and output are explicitly budgeted. The structured path
+remains quadratic in the record length and requires stricter numerical
+qualification near singularity. Independent dense numerical checks,
+physical-scale and phase checks, invalid/overlap-induced redundancy and
+an explicit 100,000-byte discriminating budget are exercised in CI.
+
+The controlled benchmark compares both end-to-end model construction
+and NLL on identical delayed stationary three-channel AR(1) realizations
+and lag hashes, 16/64/128 segments, NFFT=8, bins 1 and 3, 12 real rows
+per segment. Separate processes report peak RSS and timings; the measured
+NLL discrepancy must be below 5e-9 per coordinate. These are bounded
+synthetic records, not representative long LISA/ET observations or GPU
+performance. Nonstationary and faster-than-quadratic solvers remain open.
