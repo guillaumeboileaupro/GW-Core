@@ -146,7 +146,7 @@ class MultichannelTests(unittest.TestCase):
 
     def test_invalid_multichannel_model(self):
         c=contract(n=4,overlap=2,count=2,bins=(0,1,2),window="boxcar",
-                   detrend=False,channels=("A","E"))
+                   detrend=False,tail=1,channels=("A","E"))
         r=np.zeros((c.geometry.used_samples,2,2))
         r[0]=np.eye(2)
         m=multichannel_fourier_model(r,c,model_id="white",**BUDGET)
