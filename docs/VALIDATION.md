@@ -221,3 +221,48 @@ window, with the one-sided observation endpoint convention. Direct DFT
 fixtures use complex channel factors and odd/even observation lengths;
 the full matching-grid case recovers the original CSD. No likelihood
 independence claim is implied by a theoretical expectation.
+
+
+### Exact finite stationary colored real Fourier observation
+
+For a single real zero-mean stationary Gaussian sample record of length L,
+the caller supplies every lag r(0),...,r(L-1) in observable squared, not a
+periodic PSD interpolation. GW-Rust validates finite positive Toeplitz
+innovations and projects the Toeplitz operator R into the selected independent
+real/imaginary coordinate layout: C = A R A^T. The operator A applies the
+explicit window normalization, segment overlap, mean detrending if requested,
+and one-sided FFT bin selection with real DC and even Nyquist coordinates.
+Finite-lag covariance retains cross-segment correlations even without overlap.
+The normalized joint negative log density is
+0.5 * (D log(2 pi) + log det C + z^T C^-1 z).
+Numerically singular or redundant coordinate selections reject; no jitter,
+pseudoinverse, hidden demeaning, PSD extrapolation or independence assumption.
+Model and observation adapters bind sampling, observable, channel, calibration
+and externally established stationarity/Gaussianity identifiers, and hash the
+used record or lag vector. PSD second moments follow from Isserlis' theorem
+on the full real coordinate covariance, not a likelihood for averaged power.
+
+The native code is pinned to GW-Rust 961864ff7bc706fe7c910212f23cb99332142843. Independent dense matrix and
+NumPy solve tests use both physical strain scales and odd/even sampling,
+with the white moment limiting case and invalid covariance checks.
+The qualification script uses two independent stationary AR(1) fixtures,
+32 batches of 512 independently initialized records per case. It compares all
+selected real covariance entries, relative Welch mean and covariance to the
+analytic results, using a fixed six-batch-standard-error tolerance. It reports
+maximum intersegment correlation and the analytic expected negative log-density
+loss from dropping off-segment covariance blocks (Gaussian KL divergence).
+These are controlled numerical fixtures, not a detector-specific qualification.
+The native path avoids allocating a dense sample Toeplitz matrix but retains
+quadratic selected-coordinate storage and cubic dense Cholesky cost. Explicit
+numerical work and memory limits do not include the Python process overhead.
+Multichannel, nonstationary, distributed, and averaged-complex-CSD likelihoods
+remain open; the parent CORE-03.3 is not complete.
+
+Evidence: [native CI 52525240844](https://github.com/guillaumeboileaupro/GW-Core/actions/runs/52525240844) passed all 48 tests, including projection/likelihood, white-noise limit and singularity rejection. The independent AR(1) experiments used 16,384 records each (32 batches); maximum coefficient covariance discrepancy 3.151 batch standard errors, maximum relative mean discrepancy 0.832, maximum relative power covariance discrepancy 1.560. The parent CORE-03.3 remains open for nonstationary and multichannel models, averaged CSD probability densities and scaling.
+
+| AR(1) rho | window | overlap | mean detrend | max coefficient covariance SE | max relative power covariance SE | max abs intersegment corr | segment-independent expected NLL loss (nats) |
+| ---: | --- | ---: | --- | ---: | ---: | ---: | ---: |
+| 0.85 | rectangular | 0 | no | 3.151 | 0.747 | 0.181 | 0.156 |
+| -0.70 | Hann | 8 | yes | 2.652 | 1.559 | 0.281 | 0.711 |
+
+Both fixtures use NFFT=16, three segments, selected interior bins 1, 3 and 5, and 18 real coordinates. Total qualification script runtime 0.053 s, whole-process peak RSS 45,896 KiB, not a representative-scale solver benchmark.

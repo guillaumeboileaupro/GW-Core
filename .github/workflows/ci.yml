@@ -40,7 +40,7 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install -r requirements-test.txt -r requirements-native.txt -e ".[native]"
-          .venv/bin/python -c 'import gw_rust_native; from gw_rust_native import white_welch_relative_covariance; print(gw_rust_native.__file__)'
+          .venv/bin/python -c 'import gw_rust_native; from gw_rust_native import white_welch_relative_covariance, StationaryFourierPlan, real_gaussian_nll; print(gw_rust_native.__file__)'
       - name: Run all numerical and native integration tests
         env:
           OPENBLAS_NUM_THREADS: "1"
@@ -62,3 +62,9 @@ jobs:
           OPENBLAS_NUM_THREADS: "1"
           OMP_NUM_THREADS: "1"
         run: /usr/bin/time -v .venv/bin/python scripts/qualify_white_welch.py
+
+      - name: Qualify finite colored Gaussian Fourier covariance
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+        run: /usr/bin/time -v .venv/bin/python scripts/qualify_stationary_fourier.py
