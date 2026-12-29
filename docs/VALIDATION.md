@@ -202,6 +202,26 @@ Selected interior bin 7 and adjacent bins 7/8:
 
 Full empirical qualification runtime 0.229 s; whole process peak RSS 47,120 KiB. These bounded timings include the simulation and Python; they are not Rust-only scaling evidence. Near DC/even Nyquist or odd highest bins the pseudo-covariance changes the diagonal moments, so no bin-independent effective likelihood is defined.
 
+The [independent driver CI 52483491835](https://github.com/guillaumeboileaupro/GW-Core/actions/runs/52483491835)
+passed, and the [LISA-TDI SGWB pilot 52485596963](https://github.com/guillaumeboileaupro/LISA-TDI/actions/runs/52485596963)
+used the pinned driver for physically independent sky draws. The exact
+frozen-grid empirical CSD RMS error normalized by auto powers was
+0.06314 for 256 realizations; paired moving/frozen CSD RMS difference
+0.000908 over 48 realizations on one short segment. See LISA-TDI's
+stochastic sky validation for the full scope and limitations.
+
+### Shared sky and window expectation
+
+SkyQuadrature preserves frame-labelled right-handed ordered directions
+and solid-angle weights. The total-strain fraction per polarization
+is w/(8*pi). Tests verify first and second angular moments, 4*pi
+normalization, hashes and invalid orientation. The finite-window reference
+uses both signs of the latent frequency and the exact rectangular DFT
+window, with the one-sided observation endpoint convention. Direct DFT
+fixtures use complex channel factors and odd/even observation lengths;
+the full matching-grid case recovers the original CSD. No likelihood
+independence claim is implied by a theoretical expectation.
+
 
 ### Exact finite stationary colored real Fourier observation
 
@@ -237,3 +257,12 @@ quadratic selected-coordinate storage and cubic dense Cholesky cost. Explicit
 numerical work and memory limits do not include the Python process overhead.
 Multichannel, nonstationary, distributed, and averaged-complex-CSD likelihoods
 remain open; the parent CORE-03.3 is not complete.
+
+Evidence: [native CI 52525240844](https://github.com/guillaumeboileaupro/GW-Core/actions/runs/52525240844) passed all 48 tests, including projection/likelihood, white-noise limit and singularity rejection. The independent AR(1) experiments used 16,384 records each (32 batches); maximum coefficient covariance discrepancy 3.151 batch standard errors, maximum relative mean discrepancy 0.832, maximum relative power covariance discrepancy 1.560. The parent CORE-03.3 remains open for nonstationary and multichannel models, averaged CSD probability densities and scaling.
+
+| AR(1) rho | window | overlap | mean detrend | max coefficient covariance SE | max relative power covariance SE | max abs intersegment corr | segment-independent expected NLL loss (nats) |
+| ---: | --- | ---: | --- | ---: | ---: | ---: | ---: |
+| 0.85 | rectangular | 0 | no | 3.151 | 0.747 | 0.181 | 0.156 |
+| -0.70 | Hann | 8 | yes | 2.652 | 1.559 | 0.281 | 0.711 |
+
+Both fixtures use NFFT=16, three segments, selected interior bins 1, 3 and 5, and 18 real coordinates. Total qualification script runtime 0.053 s, whole-process peak RSS 45,896 KiB, not a representative-scale solver benchmark.
