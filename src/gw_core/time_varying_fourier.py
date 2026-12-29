@@ -2,7 +2,7 @@
 """Finite nonstationary real Fourier observations and sampled response models.
 
 The output is zero-mean Gaussian but is not assumed stationary. A model
-uses stationary latent real channels and a time-dependent causal tap map.
+uses stationary latent real channels and a time-dependent finite tap map.
 Model-specific latent labels, response and lag identifiers are deliberately
 separate from the physical observation contract.
 """
@@ -64,11 +64,15 @@ class TimeVaryingFourierContract:
 
 @dataclass(frozen=True)
 class SampledLinearResponseContract:
-    """Causal tap response, with common latent and output observable units.
+    """Finite tap response, with common latent and output observable units.
 
     H[time,tap,output,latent] has units output amplitude / latent amplitude.
     The declared time grid and sample rate are shared by all channels.
-    Latent input starts max(delays) samples before the observed prefix.
+    Encoded nonnegative delays are measured from output time + lookahead.
+    Physical signed lag = encoded delay - lookahead_samples. The latent
+    input starts max(delays)-lookahead samples before the output and
+    includes lookahead samples after the used output prefix. Default zero
+    lookahead retains the original causal contract. No implicit padding.
     """
     observation: TimeVaryingFourierContract
     latent_channels: tuple[str, ...]
@@ -76,6 +80,7 @@ class SampledLinearResponseContract:
     delays: tuple[int, ...]
     response_id: str
     latent_stationary_assumption_id: str
+    lookahead_samples: int = 0
 
     def __post_init__(self):
         if not isinstance(self.observation, TimeVaryingFourierContract):
@@ -87,6 +92,9 @@ class SampledLinearResponseContract:
         if (not delays or any(type(d) is not int or d<0 for d in delays)
                 or any(a>=b for a,b in zip(delays,delays[1:]))):
             raise ValueError("strictly increasing nonnegative integer tap delays required")
+        if (type(self.lookahead_samples) is not int or
+                not 0<=self.lookahead_samples<=delays[-1]):
+            raise ValueError("lookahead must be a nonnegative integer within the encoded support")
         _identifier(self.response_id,"sampled response ID")
         _identifier(self.latent_stationary_assumption_id,"stationary Gaussian latent assumption ID")
         object.__setattr__(self,"latent_channels",labels)
@@ -98,7 +106,16 @@ class SampledLinearResponseContract:
 
     @property
     def latent_first_sample_index(self):
-        return self.observation.first_sample_index-self.delays[-1]
+        return self.observation.first_sample_index+self.lookahead_samples-self.delays[-1]
+
+    @property
+    def physical_delays(self):
+        return tuple(d-self.lookahead_samples for d in self.delays)
+
+    @property
+    def latent_stop_sample_index(self):
+        """Exclusive upper bound on the same physical time grid."""
+        return self.latent_first_sample_index+self.latent_samples
 
     @property
     def response_shape(self):
@@ -162,7 +179,7 @@ def observe_time_varying_fourier(samples,contract,*,max_working_bytes,max_terms)
 
 
 def apply_sampled_response(latent_samples,response_values,contract,*,max_working_bytes,max_terms):
-    """Apply the exact causal real tap operator to complete latent prehistory.
+    """Apply the exact real tap operator to complete declared latent support.
 
     The output covers only the used prefix (no fabricated discarded tail).
     """
