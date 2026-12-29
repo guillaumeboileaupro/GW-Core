@@ -40,7 +40,7 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install -r requirements-test.txt -r requirements-native.txt -e ".[native]"
-          .venv/bin/python -c 'import gw_rust_native; print(gw_rust_native.__file__)'
+          .venv/bin/python -c 'import gw_rust_native; from gw_rust_native import white_welch_relative_covariance; print(gw_rust_native.__file__)'
       - name: Run all numerical and native integration tests
         env:
           OPENBLAS_NUM_THREADS: "1"
@@ -57,3 +57,8 @@ jobs:
           /usr/bin/time -v .venv/bin/python scripts/benchmark_native_welch.py --backend numpy
           /usr/bin/time -v .venv/bin/python scripts/benchmark_native_welch.py --backend native --workers 1
           /usr/bin/time -v .venv/bin/python scripts/benchmark_native_welch.py --backend native --workers 4
+      - name: Qualify exact white Gaussian Welch relative covariance
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+        run: /usr/bin/time -v .venv/bin/python scripts/qualify_white_welch.py

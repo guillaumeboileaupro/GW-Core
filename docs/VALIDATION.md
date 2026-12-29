@@ -164,3 +164,26 @@ covariance or hidden seed. Tests use an independently constructed
 coefficient oracle, odd/even record lengths, irFFT/rFFT round trip and
 4096 independent draws at physical strain PSD scales. This is a
 stationary periodic latent realization, not a detector observation.
+
+### Conditional Welch second-moment contract
+
+For normalized real iid Gaussian Fourier coefficients z_(s,k), Isserlis'
+theorem gives Cov(|z_(s,k)|^2, |z_(t,l)|^2) = |E[z_(s,k) z*_(t,l)]|^2 +
+|E[z_(s,k) z_(t,l)]|^2. The finite average over all K^2 segment pairs
+is evaluated by GW-Rust using overlapping window-product DFT powers at
+frequency difference and sum. In relative powers the one-sided PSD
+normalization cancels. The API requires explicit white Gaussian assumptions
+and undetrended sampling metadata, and includes DC and even Nyquist
+in moment diagnostics. These bins are still invalid for the independent
+proper-complex observation gate.
+
+Equivalent chi-square DOF are 2/Var(P/E P); off-diagonal covariance is
+not erased. No distribution or independent sample count is implied by
+matching two moments. The separate seeded qualification program compares
+the exact native result against 32 independent Monte Carlo batches (512
+records each) for boxcar and periodic Hann, zero and nonzero overlap,
+odd/even FFT length. It compares all selected covariance entries and
+normalized means using six independent-batch standard errors, and reports
+both predicted and measured DOF/correlations. Colored noise, nonstationarity,
+detrending, complex CSD distribution and approximate likelihood remain
+unqualified.
