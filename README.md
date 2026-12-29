@@ -12,7 +12,9 @@ Versioned data contracts for sampled time series, spectra, catalogues, parameter
 
 ## Technology
 
-Python. Linux is the target platform. Software releases are distributed through GitHub Releases and applicable Python and Conda package channels.
+Rust-first production on Linux; independent C++20 scientific and CUDA/ROCm backends where justified. Python is a reference, notebook/CLI interface or framework-specific adapter, not the sole production engine. PyO3 binds Rust and pybind11 binds C++; common versioned data contracts, parallel CPU and distributed Slurm/HTCondor task design are required from the start. No unconditional CUDA dependency or silent backend fallback.
+
+Keep shared axes, units, provenance and serialization in the language-neutral contract. Port spectral reduction, stochastic generation and FFT-facing numeric paths through GW-Rust/GW-CPP; do not make Python contracts mandatory for native callers.
 
 ## Dependencies
 

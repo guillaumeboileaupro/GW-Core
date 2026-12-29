@@ -40,3 +40,8 @@ Complete these checkpoints within their parent tasks; keep the parent open until
 - [ ] **CORE-03.2**: Add detector-independent sky quadrature/map metadata (solid-angle weights, coordinate frame, polarization convention and ordering); verify normalization and incompatible maps.
 - [ ] **CORE-03.3**: Distinguish observed Welch segment count from independent complex-bin multiplicity, DC/Nyquist and effective degrees of freedom; measure adjacent-bin/segment correlations for periodic Hann and overlap before defining any approximate likelihood weights.
 - [ ] **CORE-04.2**: Exercise provenance-bearing spectra across pinned LISA-TDI/LISA-Noise/ET-Instrument adapters and inference consumers. Reject mismatched physical observables, bands, unqualified response or unknown calibration rather than silently converting.
+
+## Native-first architecture correction
+
+- [ ] **Native production gate**: Keep shared axes, units, provenance and serialization in the language-neutral contract. Port spectral reduction, stochastic generation and FFT-facing numeric paths through GW-Rust/GW-CPP; do not make Python contracts mandatory for native callers. Record owned native API, shared data schema, independent scientific parity, Linux build, parallel CPU and bounded-memory measurements. Qualify CUDA/ROCm and distributed execution by workload; do not close this gate on documentation or Python-only tests.
+- [ ] **Constants and configuration gate**: Audit all physical literals and consume versioned GW-Constants where applicable; retain explicit configuration, reference fixtures and historical parameter sets; test unit and binary64 parity.
