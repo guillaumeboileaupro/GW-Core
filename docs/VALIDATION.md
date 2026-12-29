@@ -187,3 +187,17 @@ normalized means using six independent-batch standard errors, and reports
 both predicted and measured DOF/correlations. Colored noise, nonstationarity,
 detrending, complex CSD distribution and approximate likelihood remain
 unqualified.
+
+Evidence: [native CI 52484590057](https://github.com/guillaumeboileaupro/GW-Core/actions/runs/52484590057), all 44 tests passed, including dense DFT coefficient matrix and exact native moment oracle. Five independent cases, 16,384 realizations each, eight segments per realization. Max covariance discrepancy 2.215 batch standard errors; max normalized mean discrepancy 1.784. Parent CORE-03.3 remains open for colored/nonstationary signals, detrended estimates, full complex CSD likelihood and approximation qualification.
+
+Selected interior bin 7 and adjacent bins 7/8:
+
+| NFFT | overlap | window | predicted DOF | measured DOF | predicted adj. corr | measured adj. corr |
+| ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 32 | 0 | boxcar | 16.0000 | 15.8936 | 0.00000 | 0.00089 |
+| 32 | 16 | boxcar | 11.1304 | 10.9962 | 0.12494 | 0.11953 |
+| 32 | 0 | hann | 16.0000 | 16.0218 | 0.44444 | 0.44886 |
+| 32 | 16 | hann | 15.2583 | 15.0873 | 0.45724 | 0.46592 |
+| 33 | 24 | hann | 9.6052 | 9.3936 | 0.48576 | 0.48612 |
+
+Full empirical qualification runtime 0.229 s; whole process peak RSS 47,120 KiB. These bounded timings include the simulation and Python; they are not Rust-only scaling evidence. Near DC/even Nyquist or odd highest bins the pseudo-covariance changes the diagonal moments, so no bin-independent effective likelihood is defined.
