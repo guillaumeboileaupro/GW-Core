@@ -362,3 +362,18 @@ per segment. Separate processes report peak RSS and timings; the measured
 NLL discrepancy must be below 5e-9 per coordinate. These are bounded
 synthetic records, not representative long LISA/ET observations or GPU
 performance. Nonstationary and faster-than-quadratic solvers remain open.
+
+Evidence: [GW-Rust CI 52571519383](https://github.com/guillaumeboileaupro/GW-Rust/actions/runs/52571519383) passed 26 Rust tests, one doctest and 18 PyO3 tests. [GW-Core CI 52572117214](https://github.com/guillaumeboileaupro/GW-Core/actions/runs/52572117214) passed all 59 tests and the independent dense projection/solve benchmarks. At 128 segments and 1,536 real coordinates, compact covariance storage was 147,456 vs 18,874,368 bytes (128x), native likelihood path 0.046019 vs 0.965528 s (21.0x), full-process peak RSS 46,500 vs 101,184 KiB, and absolute NLL discrepancy 2.474e-10. The full model-build plus NLL comparison was 0.156112 vs 1.101468 s. These are bounded synthetic stationary benchmarks, not qualified instrument-scale performance. Subquadratic solvers, numerical stability on near-singular long records, nonstationarity and GPU/parallel scaling remain open.
+
+| Segments | Coordinates | Dense build (s) | Compact build (s) | Dense NLL (s) | Structured NLL (s) | Dense RSS (KiB) | Structured RSS (KiB) | Absolute NLL delta |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 | 192 | 0.001347 | 0.001051 | 0.001446 | 0.000754 | 46,564 | 45,904 | 5.457e-12 |
+| 64 | 768 | 0.020805 | 0.015187 | 0.094391 | 0.011577 | 59,536 | 46,156 | 2.910e-11 |
+| 128 | 1536 | 0.135940 | 0.110093 | 0.965528 | 0.046019 | 101,184 | 46,500 | 2.474e-10 |
+
+Dense and structured model construction both use the new sample-lag
+innovations admission; their difference is compact storage vs dense
+expansion. The reported NLL timings compare the PyO3 calls (including
+packing/decoding where applicable). RSS includes the entire Python
+process. Both paths use identical sample and lag hashes. Single-run
+wall times are indicative, not a statistical performance distribution.
