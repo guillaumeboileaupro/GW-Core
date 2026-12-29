@@ -266,3 +266,41 @@ Evidence: [native CI 52525240844](https://github.com/guillaumeboileaupro/GW-Core
 | -0.70 | Hann | 8 | yes | 2.652 | 1.559 | 0.281 | 0.711 |
 
 Both fixtures use NFFT=16, three segments, selected interior bins 1, 3 and 5, and 18 real coordinates. Total qualification script runtime 0.053 s, whole-process peak RSS 45,896 KiB, not a representative-scale solver benchmark.
+
+
+### Finite multichannel stationary Gaussian Fourier observation
+
+All ordered channels share one physical observable and sample axis. Each
+channel has its own explicit calibration ID. The complete finite lag tensor
+is R[h,i,j] = E[x_i(t) x_j(t+h)], h=0,...,L-1, with R[-h]=R[h]^T.
+Only zero lag is symmetric. The input lag tensor is not a periodic CSD or
+an implicitly reconstructed correlation function. The native operator uses
+interleaved samples (time, channel) and output (segment, channel, bin,
+real/imaginary component). It retains cross-lag orientation, including the
+phase of E[X_i X_j*] under the negative-exponent FFT convention.
+
+The native model requires strictly positive finite sample covariance. It
+validates the full block-Toeplitz correlation model by dense Cholesky,
+accessing lag blocks without duplicating a dense sample matrix. The
+projected covariance uses block-Toeplitz segment structure; selected
+coordinate redundancy is allowed in covariance output but not in the NLL.
+The NLL equilibrates each coordinate by its own standard deviation and
+restores its physical log-determinant term. There is no implicit jitter or
+pseudoinverse. All numerical buffers and conservative work bounds are
+checked; the Python process and caller-owned data are outside these bounds.
+A positive semidefinite but singular finite sample model is not admitted.
+Validation is quadratic in sample-channel storage and cubic in that count;
+selected-coordinate Cholesky also has cubic cost. Structured solvers,
+large-scale production qualification, nonstationarity and full averaged CSD
+distributions remain open.
+
+Pinned GW-Rust a93c7ae3ba988430fea601a814bbf14a401f3218. Tests use independent dense oriented-lag projections,
+odd/even sampling, exact delay phase, scalar limit, channel reorderings,
+physical scales spanning seven orders of amplitude and normalized absolute
+Gaussian density. Independent simulation uses two delayed latent AR(1)
+fixtures, 32 batches of 512 independently initialized records each, with
+three channels, three segments, NFFT=12 and bins 1,3,5. Compare normalized
+coefficient covariance entries and Mahalanobis squared mean/variance to their
+Gaussian values, with a preselected six-batch-standard-error limit. Report
+expected Gaussian KL loss from dropping cross-channel covariance. These
+synthetic fixtures do not establish detector-specific LISA or ET calibration.
