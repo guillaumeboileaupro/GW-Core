@@ -164,3 +164,23 @@ covariance or hidden seed. Tests use an independently constructed
 coefficient oracle, odd/even record lengths, irFFT/rFFT round trip and
 4096 independent draws at physical strain PSD scales. This is a
 stationary periodic latent realization, not a detector observation.
+
+The [independent driver CI 52483491835](https://github.com/guillaumeboileaupro/GW-Core/actions/runs/52483491835)
+passed, and the [LISA-TDI SGWB pilot 52485596963](https://github.com/guillaumeboileaupro/LISA-TDI/actions/runs/52485596963)
+used the pinned driver for physically independent sky draws. The exact
+frozen-grid empirical CSD RMS error normalized by auto powers was
+0.06314 for 256 realizations; paired moving/frozen CSD RMS difference
+0.000908 over 48 realizations on one short segment. See LISA-TDI's
+stochastic sky validation for the full scope and limitations.
+
+### Shared sky and window expectation
+
+SkyQuadrature preserves frame-labelled right-handed ordered directions
+and solid-angle weights. The total-strain fraction per polarization
+is w/(8*pi). Tests verify first and second angular moments, 4*pi
+normalization, hashes and invalid orientation. The finite-window reference
+uses both signs of the latent frequency and the exact rectangular DFT
+window, with the one-sided observation endpoint convention. Direct DFT
+fixtures use complex channel factors and odd/even observation lengths;
+the full matching-grid case recovers the original CSD. No likelihood
+independence claim is implied by a theoretical expectation.

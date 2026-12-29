@@ -96,3 +96,14 @@ RNG and sample axis. Test exact, seeded coefficient and endpoint formulas
 plus independent ensemble moments and zero-power modes. NumPy's compiled
 random/FFT routines remain the seed/FFT interface, not the detector
 production response; LISA-TDI owns native geometric sky projection.
+
+### Shared sky and finite-window reference contracts
+
+Use a detector-neutral, frame-labelled solid-angle quadrature with
+immutable ordered arrays and explicit right-handed polarization
+basis. Verify moments and the weight sum. The exact expected boxcar
+periodogram reference is defined for independent interior latent
+Fourier modes, not a general nonstationary process. Chunk observation
+frequencies, retain positive and negative contributions, reject aliasing
+and mismatched grids, and qualify against an independently evaluated
+small direct DFT. LISA/ET own the detector response.
