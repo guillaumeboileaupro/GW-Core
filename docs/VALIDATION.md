@@ -201,3 +201,23 @@ Selected interior bin 7 and adjacent bins 7/8:
 | 33 | 24 | hann | 9.6052 | 9.3936 | 0.48576 | 0.48612 |
 
 Full empirical qualification runtime 0.229 s; whole process peak RSS 47,120 KiB. These bounded timings include the simulation and Python; they are not Rust-only scaling evidence. Near DC/even Nyquist or odd highest bins the pseudo-covariance changes the diagonal moments, so no bin-independent effective likelihood is defined.
+
+The [independent driver CI 52483491835](https://github.com/guillaumeboileaupro/GW-Core/actions/runs/52483491835)
+passed, and the [LISA-TDI SGWB pilot 52485596963](https://github.com/guillaumeboileaupro/LISA-TDI/actions/runs/52485596963)
+used the pinned driver for physically independent sky draws. The exact
+frozen-grid empirical CSD RMS error normalized by auto powers was
+0.06314 for 256 realizations; paired moving/frozen CSD RMS difference
+0.000908 over 48 realizations on one short segment. See LISA-TDI's
+stochastic sky validation for the full scope and limitations.
+
+### Shared sky and window expectation
+
+SkyQuadrature preserves frame-labelled right-handed ordered directions
+and solid-angle weights. The total-strain fraction per polarization
+is w/(8*pi). Tests verify first and second angular moments, 4*pi
+normalization, hashes and invalid orientation. The finite-window reference
+uses both signs of the latent frequency and the exact rectangular DFT
+window, with the one-sided observation endpoint convention. Direct DFT
+fixtures use complex channel factors and odd/even observation lengths;
+the full matching-grid case recovers the original CSD. No likelihood
+independence claim is implied by a theoretical expectation.
