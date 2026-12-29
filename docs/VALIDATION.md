@@ -468,3 +468,21 @@ whole-process peak RSS 49,348 KiB; these include Python simulation and are
 not representative detector-scale benchmarks. The likelihood retains
 cross-segment covariance in both models, isolating the response freeze
 rather than also changing independence assumptions.
+
+
+### Explicit centered-stencil support
+
+The sampled response contract retains nonnegative encoded delays d_j and
+adds an explicit lookahead P, default zero. Their physical signed delay is
+d_j-P. For M=max(d_j), the latent grid starts M-P samples before the
+first observed output index and ends P samples after the used output
+prefix (exclusive stop). Exactly L+M latent samples and complete finite
+lags are required; the unchanged kernel indexing x[t+M-d_j] now refers
+to the correct physical grid. This represents centered numerical
+fractional-delay stencils without moving the observation epoch, inserting
+padding, imposing a periodic boundary or pretending all numerical taps
+are causal. Model provenance retains P and the signed physical delays.
+The zero-lookahead causal interface is backward compatible. Tests compare
+known future/present/past taps and the finite covariance to independent
+sample and dense operator oracles. No physical acausality is implied by
+an offline interpolation stencil.
