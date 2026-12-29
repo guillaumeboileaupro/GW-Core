@@ -151,3 +151,16 @@ independent NumPy determinant/solve, scalar path and worker invariance; the
 budget covers packed numerical buffers and returned output, not caller-owned
 arrays, amplitude lists or thread stacks. Whole-observation memory and model
 provenance/calibration qualification are separate tasks.
+
+### Independent latent Fourier drivers
+
+IndependentSpectrumSampler is the diagonal specialization of the
+one-sided real FFT contract. For each interior bin and independent
+channel, draw real and imaginary standard normals independently and
+multiply by sqrt(fs*N*S/4); at DC and even-length Nyquist the real
+standard deviation is sqrt(fs*N*S), imaginary exactly zero. The public
+contract supplies sample axis, labels, unit and PSD, with no dense
+covariance or hidden seed. Tests use an independently constructed
+coefficient oracle, odd/even record lengths, irFFT/rFFT round trip and
+4096 independent draws at physical strain PSD scales. This is a
+stationary periodic latent realization, not a detector observation.

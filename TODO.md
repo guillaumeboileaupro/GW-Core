@@ -49,3 +49,8 @@ Complete these checkpoints within their parent tasks; keep the parent open until
 - [x] **CORE-03.3a / CORE-04.2a**: Conservative independent proper-complex admission gate and shared pinned GW-Rust likelihood/affine scan adapter. Explicit external calibration and independence evidence; exact ordered channels, observable, band and FFT grid; reject overlap, nonrectangular windows, detrending, DC/even Nyquist. Match independent NumPy solve and native parallel result. This gate is not proof of stationarity or Gaussianity; empirical correlation/effective weights and mission consumer integration remain open.
 
 Evidence: [native CI 52473728907](https://github.com/guillaumeboileaupro/GW-Core/actions/runs/52473728907), 39 tests passed on Linux including the full native grid oracle. External independence and calibration remain caller qualifications; overlapping/windowed effective-weight research remains open.
+
+### Independent latent Fourier drivers (GW-Core / LISA-TDI)
+
+- [ ] **CORE-SGWB-01**: Qualify the independent diagonal one-sided Fourier driver contract without dense covariance. Explicit observable unit, channel ordering, exact sample rFFT grid, proper-complex interior and real endpoints, explicit RNG; test independent PSD, cross-power, even/odd and analytic normalization. Use this adapter for physical sky modes rather than drawing an already projected CSD.
+- [ ] **CORE-SGWB-02**: Integrate the independent latent driver contract with native LISA-TDI frozen and moving sky projection; preserve strain reference origin, seed hierarchy, direction/polarization weights and observation support. Compare independently accumulated CSDs and distinguish exact stationary and nonstationary local models.

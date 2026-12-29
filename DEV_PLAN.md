@@ -85,3 +85,14 @@ Keep shared axes, units, provenance and serialization in the language-neutral co
 4. Measure parallel scaling, memory, deterministic CPU behavior and supported GPU/HPC execution through GW-Compute; preserve Linux-only qualification.
 
 Python-only implementation is not production completion.
+
+### CORE-SGWB-01 / CORE-SGWB-02
+
+Implement a detector-neutral independent-mode spectrum sampler in
+O(frequency_count * mode_count) memory without a dense covariance or
+eigen-decomposition. Match the exact one-sided real-rFFT convention
+already used by GaussianSpectrumSampler. Require explicit labels, units,
+RNG and sample axis. Test exact, seeded coefficient and endpoint formulas
+plus independent ensemble moments and zero-power modes. NumPy's compiled
+random/FFT routines remain the seed/FFT interface, not the detector
+production response; LISA-TDI owns native geometric sky projection.
