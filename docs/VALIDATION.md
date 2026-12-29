@@ -452,3 +452,19 @@ fractional-delay interpolation algorithm, LISA TDI response, ET antenna
 or proof that arbitrary time-varying noise is stationary latent noise.
 Physical response assembly, interpolation/aliasing qualification and
 long-record nonstationary solver development remain open.
+
+Evidence: [native CI 52596297880](https://github.com/guillaumeboileaupro/GW-Core/actions/runs/52596297880) passed all 66 tests and the prior stationary regression suite. Two independent 16,384-record experiments (32,768 total), each with 36 selected real coordinates, had maximum normalized covariance discrepancy 4.761 independent-batch standard errors, maximum Mahalanobis mean discrepancy 0.321 and variance discrepancy 1.295. Midpoint-frozen response expected/measured mean NLL loss was 5.979/5.968 nats (positive rho, boxcar) and 11.276/11.321 nats (negative rho, overlapping Hann); both within one independent-batch standard error. These are bounded synthetic fixtures, not a measured LISA/ET bias. Nonstationary solver scaling and physical response assembly remain open.
+
+| AR(1) rho | window | overlap | detrend | max covariance SE | Mahalanobis mean (expected 36) | Mahalanobis variance (expected 72) | frozen response expected NLL loss (nats) | measured loss (nats) |
+| ---: | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 0.65 | rectangular | 0 | no | 4.761 | 36.021 | 73.104 | 5.979 | 5.968 |
+| -0.5 | Hann | 6 | yes | 3.475 | 35.982 | 72.237 | 11.276 | 11.321 |
+
+Both experiments use NFFT=12, three segments, two output channels,
+bins 1,3,5, two latent channels and tap delays 0 and 2 samples. The
+frozen model uses the same latent covariance and response at the midpoint
+of the used output record. The simulation runtime was 0.287 s and
+whole-process peak RSS 49,348 KiB; these include Python simulation and are
+not representative detector-scale benchmarks. The likelihood retains
+cross-segment covariance in both models, isolating the response freeze
+rather than also changing independence assumptions.
