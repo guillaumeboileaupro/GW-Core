@@ -400,3 +400,55 @@ bins, odd/even sampling and separate namespaces. This contract does not
 qualify detector response, scientific sky convergence or inference.
 
 Evidence: [CI 52574034768](https://github.com/guillaumeboileaupro/GW-Core/actions/runs/52574034768) passed on commit `4ca92b53c868c7725cd07b92193c0baf3e796cc1`. Native CI 52574034768 passed all 62 tests including three independent sky sampler tests. The 1,024-realization auto/cross checks and exact odd/even coefficient oracle passed. This is the compiled NumPy RNG adapter contract, not native FFT or detector qualification.
+
+
+### Finite time-varying linear response with stationary latent drivers
+
+Output observations are zero-mean real Gaussian, without a stationarity
+assumption on the observable. The output contract binds sample rate,
+segment/window/detrend geometry, exact first sample index on an explicit
+external time-grid identity, ordered calibrated channels and physical
+observable. The model separately identifies ordered stationary Gaussian
+latent channels, common latent observable, response ID, and increasing
+nonnegative integer tap delays. The time-grid identity is external
+provenance, not an automatic ephemeris or time-system conversion.
+
+For delays d_j, M=max(d_j), H[t,j,o,a] has output/latent amplitude units.
+The causal operator is y[t,o]=sum_(j,a) H[t,j,o,a] x[t+M-d_j,a]. The
+latent sample record starts M samples before the used output prefix,
+with exactly L+M samples and complete finite directed lag matrices
+R[h,a,b]=E[x_a(t)x_b(t+h)], R[-h]=R[h]^T. No periodic extension,
+implicit padding or fabricated discarded tail. Native application returns
+only the used output prefix. The model records SHA-256 of both packed
+response and latent lag tensor. Observation records can be evaluated
+against different latent model hypotheses on the same physical time grid.
+
+GW-Rust 839a1a9522ae454f589e27533371aae6c270222f validates the full finite latent covariance with structured
+innovations and composes the exact windowed real Fourier operator A with
+sampled response H. The coefficient covariance is (A H) R (A H)^T. Local
+rows of A H have finite support (NFFT + M) per segment; no dense global
+H or full latent temporal covariance is formed. Cross-segment covariance
+is evaluated for each distinct segment pair, not reused by stationary
+lag. The full selected coefficient covariance is generally dense. The
+existing real Gaussian NLL uses scale-equilibrated Cholesky; unresolved
+positive pivots or redundant output coordinates reject. Native numerical
+work/byte budgets include projected local rows and dense selected output;
+Python process overhead and caller-owned data are not included.
+
+Independent dense fixtures compare the causal output, exact projected
+covariance and fully normalized joint NLL at physical strain scales,
+odd/even sampling and endpoints, window/detrend, exact prehistory,
+stationary identity limit and invalid/singular input. The deterministic
+Monte Carlo qualification uses two independently initialized synthetic
+stationary delayed-latent AR(1) models and time-varying real tap weights,
+32 batches of 512 records each. All entries of the normalized covariance,
+Mahalanobis mean/variance and measured log-density loss of a midpoint
+frozen response are compared with the analytic expectation using a
+preselected six-batch-standard-error tolerance. The mean log-density
+loss is the Gaussian KL divergence, not a physical detector statistic.
+
+This is a finite integer-grid tap response contract, not an ephemeris,
+fractional-delay interpolation algorithm, LISA TDI response, ET antenna
+or proof that arbitrary time-varying noise is stationary latent noise.
+Physical response assembly, interpolation/aliasing qualification and
+long-record nonstationary solver development remain open.
