@@ -304,3 +304,16 @@ coefficient covariance entries and Mahalanobis squared mean/variance to their
 Gaussian values, with a preselected six-batch-standard-error limit. Report
 expected Gaussian KL loss from dropping cross-channel covariance. These
 synthetic fixtures do not establish detector-specific LISA or ET calibration.
+
+Evidence: [native CI 52542328482](https://github.com/guillaumeboileaupro/GW-Core/actions/runs/52542328482) passed all 55 tests. Two independent 16,384-record stationary delayed latent AR(1) experiments (32,768 total), each with 54 real selected coordinates: maximum covariance discrepancy 3.986 batch standard errors, maximum Mahalanobis mean discrepancy 0.955, maximum variance discrepancy 1.373. The exact phase test verifies the sign of the complex cross-spectrum for a positive one-sample delay. Parent CORE-03.3 remains open for nonstationary and averaged-CSD likelihoods and scalable solvers.
+
+| AR(1) rho | window | overlap | detrend | max covariance SE | Mahalanobis mean (expected 54) | Mahalanobis variance (expected 108) | max abs cross-channel corr | channel independence expected NLL loss (nats) |
+| ---: | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 0.65 | rectangular | 0 | no | 3.786 | 53.928 | 106.693 | 0.576 | 4.057 |
+| -0.5 | Hann | 6 | yes | 3.985 | 54.051 | 108.017 | 0.527 | 3.920 |
+
+Total simulation qualification runtime 0.205 s; whole-process peak RSS
+50,240 KiB. These are small synthetic end-to-end measurements, not
+large-scale native performance benchmarks. The expected NLL loss is the
+Gaussian KL divergence between the full covariance and a model retaining
+only within-channel blocks, not an empirical detector statistic.
