@@ -144,3 +144,80 @@ class GaussianSpectrumSampler:
         if not np.isfinite(samples).all():
             raise ValueError("time series outside floating-point range")
         return samples
+
+
+@dataclass(frozen=True, eq=False)
+class IndependentSpectrumSampler:
+    """Independent real Gaussian modes without a dense covariance factor.
+
+    Each column is a one-sided PSD in the declared amplitude unit squared
+    per Hz. The spectrum must be on the exact sample rFFT grid. Interior
+    coefficients satisfy E[|F_k|^2] = fs*N*S_k/2 and have independent
+    real/imaginary parts. DC and even-N Nyquist are real and satisfy
+    E[F_k^2] = fs*N*S_k. All draws use the caller's explicit RNG.
+
+    This is a finite periodic stationary latent process, not a model of a
+    detector response. No dense O(channel_count^2) array is constructed.
+    """
+    frequencies: FrequencyAxis
+    channels: tuple[str, ...]
+    amplitude_unit: str
+    psd: np.ndarray
+    sample_axis: SampleAxis
+    _interior_scale: np.ndarray = field(init=False, repr=False)
+    _endpoints: tuple[int, ...] = field(init=False)
+
+    def __post_init__(self):
+        if not isinstance(self.frequencies, FrequencyAxis) or not isinstance(self.sample_axis, SampleAxis):
+            raise ValueError("expected frequency and sample axes")
+        labels = tuple(self.channels)
+        n = self.sample_axis.sample_count
+        fs = self.sample_axis.sample_rate_hz
+        if (n < 2 or not labels or any(not isinstance(s, str) or not s.strip() for s in labels)
+                or len(set(labels)) != len(labels)
+                or not isinstance(self.amplitude_unit, str) or not self.amplitude_unit.strip()
+                or np.iscomplexobj(self.psd)):
+            raise ValueError("invalid independent PSD metadata")
+        expected = np.fft.rfftfreq(n, d=1/fs)
+        actual = np.asarray(self.frequencies.frequencies_hz, dtype=float)
+        if actual.shape != expected.shape or not np.allclose(actual, expected, rtol=1e-12, atol=0):
+            raise ValueError("spectral frequencies must match the sample rFFT grid")
+        p = np.array(self.psd, dtype=float, copy=True)
+        if p.shape != (len(expected), len(labels)) or not np.isfinite(p).all() or np.any(p < 0):
+            raise ValueError("expected finite nonnegative PSD (frequency, channel)")
+        with np.errstate(over="ignore", invalid="ignore"):
+            scale = np.sqrt(p)*np.sqrt(fs)*np.sqrt(n/4)
+        endpoints = (0, len(expected)-1) if n % 2 == 0 else (0,)
+        if not np.isfinite(scale).all() or not np.isfinite(2*scale[list(endpoints)]).all():
+            raise ValueError("Fourier normalization outside floating-point range")
+        p.setflags(write=False)
+        scale.setflags(write=False)
+        object.__setattr__(self, "channels", labels)
+        object.__setattr__(self, "frequencies", FrequencyAxis(tuple(actual)))
+        object.__setattr__(self, "psd", p)
+        object.__setattr__(self, "_interior_scale", scale)
+        object.__setattr__(self, "_endpoints", endpoints)
+
+    def draw_fourier(self, rng: np.random.Generator) -> np.ndarray:
+        """Unnormalized rFFT coefficients; no RNG state is hidden by the sampler."""
+        if not isinstance(rng, np.random.Generator):
+            raise ValueError("explicit NumPy random generator required")
+        scale = self._interior_scale
+        with np.errstate(over="ignore", invalid="ignore"):
+            re = rng.standard_normal(scale.shape)*scale
+            im = rng.standard_normal(scale.shape)*scale
+            for k in self._endpoints:
+                # The endpoint real coefficient has twice the interior
+                # standard deviation; it has no imaginary degree of freedom.
+                re[k] *= 2
+                im[k] = 0.
+        coeff = re+1j*im
+        if not np.isfinite(coeff).all():
+            raise ValueError("Fourier realization outside floating-point range")
+        return coeff
+
+    def draw_time_series(self, rng: np.random.Generator) -> np.ndarray:
+        values = np.fft.irfft(self.draw_fourier(rng), n=self.sample_axis.sample_count, axis=0)
+        if not np.isfinite(values).all():
+            raise ValueError("time series outside floating-point range")
+        return values

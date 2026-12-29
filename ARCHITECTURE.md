@@ -42,3 +42,12 @@ Keep shared axes, units, provenance and serialization in the language-neutral co
 ## Shared physical constants
 
 Consume [GW-Constants](https://github.com/guillaumeboileaupro/GW-Constants) at a pinned compatible catalog version when physical or detector reference values are needed. Do not introduce local duplicates. Keep explicit model parameters, actual orbits, and historical reproduction fixtures distinct from the universal catalog.
+
+### Independent stochastic modes
+
+The independent diagonal PSD sampler is a detector-neutral interface to
+compiled NumPy random/FFT routines. It stores O(frequency_count * channels)
+PSD and scale arrays rather than the dense spectral covariance. The
+caller owns the RNG stream hierarchy and physical weights. A detector
+adapter owns projection, geometry, observation support and provenance;
+latent strain must not be mislabeled as detector fractional frequency.
