@@ -107,3 +107,17 @@ Fourier modes, not a general nonstationary process. Chunk observation
 frequencies, retain positive and negative contributions, reject aliasing
 and mismatched grids, and qualify against an independently evaluated
 small direct DFT. LISA/ET own the detector response.
+
+### CORE-SGWB-04: common independent sky driver adapter
+
+Reuse the diagonal normalized Fourier sampler instead of introducing a new
+random or FFT convention. Given total one-sided strain PSD and ordered sky
+quadrature, generate each node and both independent polarizations with
+weight w/(8*pi). Explicit SeedSequence root, namespace prefix, realization
+and node ensure deterministic disjoint streams. Empty prefix supports
+existing legacy LISA seed identity. Reject real endpoints with nonzero power,
+invalid node/bin ordering and numeric budget excess. Compare exact seeded
+coefficient oracle and empirical normalized cross/auto powers. This adapter
+owns no detector projection, signal model or likelihood. Native detector
+kernels consume its packed coefficients; NumPy compiled RNG/FFT remain
+explicit host interfaces until common native random contract is qualified.
