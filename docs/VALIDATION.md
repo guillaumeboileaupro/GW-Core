@@ -377,3 +377,24 @@ expansion. The reported NLL timings compare the PyO3 calls (including
 packing/decoding where applicable). RSS includes the entire Python
 process. Both paths use identical sample and lag hashes. Single-run
 wall times are indicative, not a statistical performance distribution.
+
+### Common independent sky sampler
+
+`gw_core.sky_stochastic.IndependentSkySampler` reuses the total one-sided
+strain convention, independent diagonal Fourier sampler and shared
+quadrature fractions. Each node has a deterministic PCG64 stream
+SeedSequence(root, spawn_prefix + (realization_id,node)). An empty
+prefix preserves the original two-key hierarchy; use explicitly distinct
+nonempty component prefixes for mixtures. Both polarizations are
+independent within a node; no projected detector covariance is sampled.
+DC and even-length Nyquist must have zero strain power.
+The header records frame, ordered sky/PSD hashes, axes and RNG version.
+
+Known numeric grid/template/per-node scratch has a conservative
+160 bytes per rFFT bin admission limit (excluding caller arrays,
+Python objects and backend workspace); the selected coefficient cube
+and one packed copy are bounded at 64 bytes per selected bin/node.
+The exact seeded oracle and 1024 independent realization ensemble test
+cover unequal quadrature weights, normalized auto/cross powers, zero
+bins, odd/even sampling and separate namespaces. This contract does not
+qualify detector response, scientific sky convergence or inference.
