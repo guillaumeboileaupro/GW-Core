@@ -45,6 +45,10 @@ class MultichannelFourierContract:
         return self.geometry.dimension * len(self.channels)
 
     @property
+    def rows_per_segment(self):
+        return self.dimension // self.geometry.sampling.segment_count
+
+    @property
     def row_labels(self):
         return tuple((s, channel, k, part)
                      for s in range(self.geometry.sampling.segment_count)
@@ -79,12 +83,18 @@ class MultichannelFourierObservation:
 
     def nll(self, model, *, max_working_bytes, max_terms):
         """Normalized real Gaussian density in the declared coordinate units."""
-        from gw_rust_native import real_gaussian_nll
-        if not isinstance(model, MultichannelFourierModel) or model.contract != self.contract:
+        if (not isinstance(model, (MultichannelFourierModel, StructuredMultichannelFourierModel))
+                or model.contract != self.contract):
             raise ValueError("incompatible geometry, ordered channels, calibrations or assumptions")
-        return real_gaussian_nll(self._coefficients, model._covariance,
-                                 _budget(max_working_bytes, "max_working_bytes"),
-                                 _budget(max_terms, "max_terms"))
+        budget = _budget(max_working_bytes, "max_working_bytes")
+        terms = _budget(max_terms, "max_terms")
+        if isinstance(model, StructuredMultichannelFourierModel):
+            from gw_rust_native import block_toeplitz_nll
+            return block_toeplitz_nll(self._coefficients, model._segment_lags,
+                        self.contract.geometry.sampling.segment_count,
+                        self.contract.rows_per_segment, budget, terms)
+        from gw_rust_native import real_gaussian_nll
+        return real_gaussian_nll(self._coefficients, model._covariance, budget, terms)
 
 
 @dataclass(frozen=True, eq=False)
@@ -98,6 +108,21 @@ class MultichannelFourierModel:
     def covariance(self):
         n = self.contract.dimension
         return np.frombuffer(self._covariance, dtype="<f8").reshape(n, n)
+
+
+@dataclass(frozen=True, eq=False)
+class StructuredMultichannelFourierModel:
+    """Stationary lag blocks; no implicit expansion to a dense matrix."""
+    contract: MultichannelFourierContract
+    model_id: str
+    cross_lags_sha256: str
+    _segment_lags: bytes
+
+    @property
+    def covariance_blocks(self):
+        k = self.contract.geometry.sampling.segment_count
+        q = self.contract.rows_per_segment
+        return np.frombuffer(self._segment_lags, dtype="<f8").reshape(k, q, q)
 
 
 def observe_multichannel_fourier(samples, contract, *, max_working_bytes, max_terms):
@@ -133,3 +158,24 @@ def multichannel_fourier_model(cross_lags, contract, *, model_id, max_working_by
     cov = g._plan().multichannel_covariance(
         channels, raw, budget, _budget(max_terms, "max_terms"))
     return MultichannelFourierModel(contract, model_id, hashlib.sha256(raw).hexdigest(), cov)
+
+
+def structured_multichannel_fourier_model(cross_lags, contract, *, model_id,
+                                          max_working_bytes, max_terms):
+    """Project complete finite sample lags to oriented segment-lag blocks.
+
+    Input and provenance are identical to the dense model factory. Evaluation
+    uses the exact finite block innovations density, not a circulant
+    approximation. Redundant projected coordinates are rejected by NLL.
+    """
+    if not isinstance(contract, MultichannelFourierContract):
+        raise ValueError("explicit multichannel contract required")
+    g = contract.geometry
+    channels = len(contract.channels)
+    model_id = _identifier(model_id, "cross-lag model ID")
+    raw, budget = _pack(cross_lags, (g.used_samples, channels, channels),
+                        _budget(max_working_bytes, "max_working_bytes"))
+    blocks = g._plan().multichannel_covariance_blocks(
+        channels, raw, budget, _budget(max_terms, "max_terms"))
+    return StructuredMultichannelFourierModel(
+        contract, model_id, hashlib.sha256(raw).hexdigest(), blocks)
