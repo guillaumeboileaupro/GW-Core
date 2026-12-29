@@ -131,3 +131,23 @@ source checksum format and rejection of mismatched/unknown metadata.
 Checksums identify inputs supplied by the caller; this envelope does
 not verify the bytes or qualify calibration physics. No PSD value
 serialization, independent-bin count or effective DOF is implied.
+
+### Independent proper-complex likelihood admission
+
+`gw_core.complex_likelihood.IndependentComplexObservation` requires a
+provenance-bearing empirical record, explicitly qualified calibration and
+observable, and an external evidence identifier for independent proper-complex
+stationary coefficients with the same covariance per bin. It admits only
+nonoverlapping rectangular, undetrended records with an interior FFT band
+(odd-length highest bin is complex). It rejects mismatched ordered channel labels,
+frequency grids, observable, band and calibration in theoretical records.
+Nonoverlap alone does not establish independence; no effective DOF is inferred
+for windowed or correlated records.
+
+Native evaluation delegates to GW-Rust at 1c4c61a; the low-level NumPy-to-Rust
+adapter is also available for controlled independent Fourier simulations. No
+silent Python fallback or model jitter. Tests compare all grid points with
+independent NumPy determinant/solve, scalar path and worker invariance; the
+budget covers packed numerical buffers and returned output, not caller-owned
+arrays, amplitude lists or thread stacks. Whole-observation memory and model
+provenance/calibration qualification are separate tasks.

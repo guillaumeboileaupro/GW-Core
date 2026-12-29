@@ -1,1 +1,1 @@
-gw-rust-native @ git+https://github.com/guillaumeboileaupro/GW-Rust.git@d07c0c2a75212a33a8683902216ca9e4e435f02e#subdirectory=bindings/python
+gw-rust-native @ git+https://github.com/guillaumeboileaupro/GW-Rust.git@1c4c61acede88f9c6c116079de88951de1f3329c#subdirectory=bindings/python
