@@ -20,6 +20,16 @@
 
 Scientific results and performance targets are not established by documentation or contract tests alone.
 
+## Run and chunk manifests (CORE-02.1)
+
+Six standard-library tests verify the [versioned run manifest](RUN_MANIFEST.md).
+The exact golden JSON matches serialization after reorder and round trip.
+Validation rejects malformed metadata, unsupported versions, missing,
+duplicate or overlapping ranges, and repeated stream IDs. Run
+`PYTHONPATH=src python3 -m unittest discover -s tests -p test_run_manifest.py -v`.
+These tests verify the metadata contract. Scheduler integration and
+statistical independence of generated streams are separate qualifications.
+
 ## Small-matrix reference
 
 `gw_core.spectral.project_covariance` implements the linear map W C W* for one frequency bin. Seven unit tests cover identity, permutation, complex phase, rank reduction, diagonal covariance, invalid dimensions, nonfinite values, overflow and small numerical scales. Run `PYTHONPATH=src python3 -m unittest discover -s tests -v`. The routine is intended for small analytical fixtures; it does not certify positive semidefiniteness, instrument response, spectral normalization or hardware performance.
