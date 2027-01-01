@@ -486,3 +486,51 @@ The zero-lookahead causal interface is backward compatible. Tests compare
 known future/present/past taps and the finite covariance to independent
 sample and dense operator oracles. No physical acausality is implied by
 an offline interpolation stencil.
+
+### Approximate Welch likelihood weights (CORE-03.3h)
+
+The working likelihood treats averaged powers as independent, with nominal
+real DOF nu_k = 2K for complex bins and K for DC and even Nyquist, where K
+is the segment count: NLL = 1/2 sum nu_k [ln m_k + P_k/m_k]. Neither K nor
+nu_k is an independent count once segments overlap or a taper is applied.
+
+`gw_core.welch_weights` propagates the exact white-Gaussian relative
+covariance R to parameters of ln m = ln m0 + D theta. With F = D^T (nu/2) D
+and J = D^T (nu/2) R (nu/2) D, the naive covariance is F^-1 and the actual
+first-order covariance of the same estimator is F^-1 J F^-1. Their
+generalized eigenvalues are the variance inflation of each parameter
+combination.
+
+A scalar weight multiplying the NLL is returned only when those values
+agree within a tolerance supplied by the caller; the largest inflation is
+then used. Otherwise the call is rejected and the corrected covariance must
+be used. For example, a broadband amplitude and a single-bin feature have
+no common weight under a Hann window.
+
+`tests/test_welch_weights.py` compares with an independent dense DFT
+operator and closed forms: unit inflation for nonoverlapping boxcar
+segments including DC and Nyquist, and 1 + 2[(m-1)4/9 + (m-2)/36]/m for a
+Hann band of m interior bins. `scripts/qualify_welch_weights.py` fits
+log-amplitude and log-slope to 8,192 independent seeded white-noise records
+per case, with 32 segments and all complex bins. The nominal interval
+coverage is 90%; values are log-amplitude / log-slope.
+
+| NFFT | overlap | window | inflation | naive coverage | corrected coverage | scalar-weight coverage |
+| ---: | ---: | --- | --- | --- | --- | --- |
+| 64 | 0 | boxcar | 1.000 / 1.000 | 0.901 / 0.901 | 0.901 / 0.901 | 0.901 / 0.901 |
+| 64 | 0 | hann | 1.765 / 1.919 | 0.762 / 0.786 | 0.901 / 0.904 | 0.901 / 0.916 |
+| 64 | 32 | hann | 1.907 / 2.078 | 0.750 / 0.764 | 0.901 / 0.900 | 0.902 / 0.914 |
+| 65 | 48 | hann | 3.421 / 3.757 | 0.602 / 0.632 | 0.898 / 0.899 | 0.899 / 0.912 |
+
+The inflation column lists the smallest and largest eigenvalues, which do
+not correspond one-to-one to the two parameters. Fitted covariances agree
+with the prediction within six batch standard errors, fixed beforehand.
+
+Limitations: one real channel of stationary white Gaussian noise, without
+detrending, first order about the true model. Weights for colored,
+detrended, nonstationary or multichannel CSD estimates are not qualified.
+The weight corrects parameter covariance only; it defines neither a
+probability density for the averages nor a valid model-evidence ratio. The
+independent proper-complex admission gate is unchanged and still rejects
+overlap and tapering. The parameter algebra is a NumPy reference on top of
+the native moments.

@@ -63,6 +63,12 @@ jobs:
           OMP_NUM_THREADS: "1"
         run: /usr/bin/time -v .venv/bin/python scripts/qualify_white_welch.py
 
+      - name: Qualify approximate Welch likelihood weights
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+        run: /usr/bin/time -v .venv/bin/python scripts/qualify_welch_weights.py
+
       - name: Qualify finite colored Gaussian Fourier covariance
         env:
           OPENBLAS_NUM_THREADS: "1"
