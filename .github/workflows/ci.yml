@@ -25,6 +25,8 @@ jobs:
           .venv/bin/python -m pip install -r requirements-test.txt -e ".[spectral]"
       - name: Run implementation tests
         run: .venv/bin/python -m unittest discover -s tests -v
+      - name: Run the documented notebook evidence command
+        run: .venv/bin/python -m gw_core.spectral_evidence "$RUNNER_TEMP/evidence"
 
   native-spectral:
     runs-on: ubuntu-latest
