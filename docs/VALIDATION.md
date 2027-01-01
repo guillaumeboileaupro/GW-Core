@@ -534,3 +534,25 @@ probability density for the averages nor a valid model-evidence ratio. The
 independent proper-complex admission gate is unchanged and still rejects
 overlap and tapering. The parameter algebra is a NumPy reference on top of
 the native moments.
+
+## Serialized spectral artifacts (CORE-02.2b)
+
+[The artifact format](SPECTRAL_ARTIFACT.md) binds spectral values, the
+unchanged v1 provenance and an explicit epoch, frame, channel basis,
+response version and calibration version. `tests/test_spectral_artifact.py`
+checks:
+
+- exact bytes against an independently written file, including subnormal
+  values and complex cross-spectra;
+- bit-exact round trips of model, periodogram and Welch records;
+- detection of a changed bit in every byte of a file, truncation and a
+  separately checked payload digest;
+- rejection of other schema versions and of legacy metadata without
+  context, with valid checksums so that the schema check itself is tested;
+- rejection of missing, unknown or inconsistent header fields;
+- exact segment epochs, every consumer identity mismatch, byte budgets and
+  refusal to overwrite a file.
+
+Checksums do not authenticate data or qualify calibration physics. No
+mission consumer has been migrated (CORE-04.2), and there is no native
+reader.
